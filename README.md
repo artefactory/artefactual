@@ -132,6 +132,7 @@ detector.predict_token_proba(responses)  # per-token scores
 # Published weights, or your own file, are loaded rather than fitted: they predict, they do not tune
 WEPR.from_pretrained("artefactory/wepr-phi4").predict_proba(X)[:, 1]
 EPR.from_pretrained("artefactory/epr-phi4", k=K).predict_proba(X)[:, 1]  # the single-coefficient variant
+EPR.from_pretrained().predict_proba(X)[:, 1]  # artefactory/epr-default, any model and any k: ranks, uncalibrated
 WEPR.from_pretrained("/path/to/my_detector.skops").predict_proba(X)[:, 1]
 
 # Train one; y is 0/1 per sequence, 1 marking a hallucination
@@ -165,6 +166,13 @@ the row for the model that produced the responses, and the column for the poolin
 All are trained at `k = 15`. Both classes also accept a path to a `.skops` file, so a
 detector you trained yourself is named the same way one published here is — the package
 holds no list of models, and publishing another detector needs no release.
+
+For a model with no row here, `EPR.from_pretrained()` loads `artefactory/epr-default`.
+It scores `sigmoid(EPR)` (coefficient 1, intercept 0), fit on no model's responses, and
+takes any `k`. Its
+scores rank responses as a calibrated EPR does, but they are not probabilities: every
+score is at least 0.5, so `predict` flags every response. Prefer a detector from the table
+when one matches the model, or train your own on labelled responses.
 
 ## Limitations
 

@@ -357,3 +357,23 @@ def test_what_is_saved_is_what_from_pretrained_loads(tmp_path_factory, published
     assert written == (target / MODEL_FILENAME if as_directory else target)
     x = np.linspace(-3, 3, 5 * published.n_features_in_).reshape(-1, published.n_features_in_)
     assert np.array_equal(reloaded.estimator.predict_proba(x), published.predict_proba(x))
+
+
+def test_epr_loads_the_uncalibrated_detector_when_named_nothing(tmp_path):
+    cached_repo(tmp_path, "artefactory/epr-default", "main", "d" * 40)
+
+    restored = EPR.from_pretrained(cache_dir=tmp_path)
+
+    assert restored.k is None
+    assert np.array_equal(restored.estimator.coef_, [[1.0]])
+    assert np.array_equal(restored.estimator.intercept_, [0.0])
+
+
+@pytest.mark.parametrize("k", [3, 15, 40])
+def test_the_uncalibrated_epr_scores_any_k(tmp_path, k):
+    cached_repo(tmp_path, "artefactory/epr-default", "main", "e" * 40)
+    logprobs = np.log(np.full((2, 4, k), 1.0 / k))
+
+    scores = EPR.from_pretrained(cache_dir=tmp_path).predict_proba(logprobs)[:, 1]
+
+    assert np.all(scores >= 0.5)
