@@ -46,6 +46,23 @@ Both detectors end in a logistic regression, so both `predict_proba` outputs lie
 `[0, 1]` and rank responses. How far an output can be read as an absolute probability
 depends on how representative the training sample was, not on the detector.
 
+## A model with no published detector
+
+`EPR.from_pretrained` without an identifier loads `artefactory/epr-default`, which scores
+`sigmoid(EPR)`: coefficient 1, intercept 0, fit on no model's responses. It was trained
+at no width, so it takes logprobs at any `k` and needs no `k` argument.
+
+```python
+detector = EPR.from_pretrained()
+scores = detector.predict_proba(logprobs)[:, 1]
+```
+
+Its scores order responses as a calibrated EPR does, so threshold-free metrics such as
+ROC-AUC are unchanged. They are not probabilities: EPR is non-negative, so every score is
+at least 0.5, and `predict` flags every response. Use it to rank responses, and choose a
+threshold on your own data. When a published detector matches the model, or labelled
+responses are available to train one, prefer that.
+
 ## Scoring every token
 
 ```python

@@ -139,6 +139,19 @@ class EPR(TokenProbaMixin, PretrainedMixin, SavePretrainedMixin, ClassifierMixin
         _require_k(kwargs)
 
     @classmethod
+    def from_pretrained(cls, identifier: str | Path = "artefactory/epr-default", **kwargs: Any) -> "EPR":
+        """`PretrainedMixin.from_pretrained`, loading `artefactory/epr-default` by default.
+
+        That detector scores `sigmoid(EPR)`: coefficient 1, intercept 0, fit on no model's
+        responses. It ranks responses as a calibrated EPR does, but its scores are not
+        probabilities: EPR is non-negative, so every score is at least 0.5. Trained at no
+        width, it takes any `k`: `k` defaults to `None` for it, and is required otherwise.
+        """
+        if identifier == "artefactory/epr-default":
+            kwargs.setdefault("k", None)
+        return super().from_pretrained(identifier, **kwargs)
+
+    @classmethod
     def from_estimator(cls, estimator: BaseEstimator, identifier: str | Path, **kwargs: Any) -> "EPR":
         """Wrap a loaded classifier, frozen, as a detector.
 
